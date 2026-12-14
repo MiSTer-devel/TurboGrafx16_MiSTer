@@ -75,7 +75,7 @@ video_freak video_freak
 // 0         1         2         3          4         5         6
 // 01234567890123456789012345678901 23456789012345678901234567890123
 // 0123456789ABCDEFGHIJKLMNOPQRSTUV 0123456789ABCDEFGHIJKLMNOPQRSTUV
-// XXXX XXXXXXXXXXXXXXXXXXXXXXXXXX  XXXXXXX
+// XXXX XXXXXXXXXXXXXXXXXXXXXXXXXX  XXXXXXXXX
 
 `include "build_id.v"
 parameter CONF_STR = {
@@ -115,6 +115,7 @@ parameter CONF_STR = {
 	"P1OK,CD Audio Boost,No,2x;",
 	"P1OM,ADPCM Audio Boost,No,Yes;",
 	"P1OIJ,Master Audio Boost,No,2x,4x;",
+	"P1o78,Stereo Mix,none,25%,50%,100%;",
 	"P2,Hardware;",
 	"P2-;",
 	"P2O3,ROM Data Swap,No,Yes;",
@@ -719,7 +720,7 @@ end
 assign AUDIO_L = status[19:18] ? cmp_l : audio_l[17:2];
 assign AUDIO_R = status[19:18] ? cmp_r : audio_r[17:2];
 assign AUDIO_S = 1;
-assign AUDIO_MIX = 0;
+assign AUDIO_MIX = status[40:39];
 
 
 ////////////////////////////  MEMORY  //////////////////////////////////
