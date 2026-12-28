@@ -75,7 +75,7 @@ video_freak video_freak
 // 0         1         2         3          4         5         6
 // 01234567890123456789012345678901 23456789012345678901234567890123
 // 0123456789ABCDEFGHIJKLMNOPQRSTUV 0123456789ABCDEFGHIJKLMNOPQRSTUV
-// XXXX XXXXXXXXXXXXXXXXXXXXXXXXXX  XXXXXXXXX
+// XXXX XXXXXXXX XXXXXXXXXXXXXXXXX  XXXXXXXXX XX
 
 `include "build_id.v"
 parameter CONF_STR = {
@@ -129,8 +129,8 @@ parameter CONF_STR = {
 	"P2OE,Arcade Card,Disabled,Enabled;",
 	"P2O1,CD Seek,Normal,Fast;",
 	"P2-;",
-	"P2OD,USER I/O,Off,SNAC;",
-	"H5P2OL,MB128,Disabled,Enabled;",
+	"P2oAB,USER I/O,Off,SNAC,COM Cable;",
+	"H5H7P2OL,MB128,Disabled,Enabled;",
 	"P2-;",
 	"D0P2RC,Format Backup RAM;",
 	"-;",
@@ -223,7 +223,7 @@ hps_io #(.CONF_STR(CONF_STR), .WIDE(1)) hps_io
 
 	.buttons(buttons),
 	.status(status),
-	.status_menumask({en216p, snac, 1'd1, use_sdr, ~use_sdr, ~gg_avail,~bk_ena}),
+	.status_menumask({com_ena, en216p, snac, 1'd1, use_sdr, ~use_sdr, ~gg_avail,~bk_ena}),
 	.forced_scandoubler(forced_scandoubler),
 
 	.sdram_sz(sdram_sz),
@@ -979,7 +979,7 @@ always @(posedge clk_sys) begin : input_block
 	end
 end
 
-wire snac = status[13];
+wire snac = (status[43:42] == 1);
 
 // Index Name    HDMI System
 // 0   = D+    = 2  = d1/right/2
@@ -1008,9 +1008,32 @@ always @(posedge clk_sys) begin
 end
 
 wire [1:0] joy_out;
-wire [3:0] joy_in = snac ? snac_dat : (mb128_ena & mb128_Active) ? mb128_Data : joy_latch;
 
-assign USER_OUT = snac ? {2'b11, snac_clr, 1'b1, snac_sel, 2'b11} : '1;
+// COM Cable (PC Engine GT link), wired straight through between two consoles
+wire       com_ena = (status[43:42] == 2);
+wire       com_sel, com_clr;
+wire       com_Active;
+wire [3:0] com_Data;
+
+COM_CABLE COM_CABLE
+(
+	.clk_sys(clk_sys),
+	.i_Enable(com_ena & ~(reset|cart_download)),
+
+	.i_Joy(joy_out),
+
+	.o_Active(com_Active),	// high if the lines are on the port instead of the joypad
+	.o_Data(com_Data),
+
+	.o_Sel(com_sel),
+	.o_Clr(com_clr),
+	.i_Sel(USER_IN[0]),
+	.i_Clr(USER_IN[3])
+);
+
+wire [3:0] joy_in = snac ? snac_dat : com_Active ? com_Data : (mb128_ena & ~com_ena & mb128_Active) ? mb128_Data : joy_latch;
+
+assign USER_OUT = snac ? {2'b11, snac_clr, 1'b1, snac_sel, 2'b11} : {3'b111, com_clr, 2'b11, com_sel};
 
 wire xe1_trg1;
 wire xe1_trg2;
@@ -1054,7 +1077,7 @@ MB128 MB128
 	.reset(reset|cart_download),
 	.clk_sys(clk_sys),
 
-	.i_Clk(mb128_ena & joy_out[1]),	// send only if MB128 enabled
+	.i_Clk(mb128_ena & ~com_ena & joy_out[1]),	// send only if MB128 enabled (link traffic uses the same lines)
 	.i_Data(joy_out[0]),
 
    .o_Active(mb128_Active),	// high if MB128 asserts itself instead of joypad inputs

@@ -30,6 +30,7 @@ Further refinements and maintanance by [dshadoff](https://github.com/dshadoff)
  * Additional functionality:
    - Street Fighter II and Populous mappers
    - Memory Base 128 storage unit
+   - COM Cable (PC Engine GT link) over USER I/O
    - Cheat engine
    - CHD Support
 
@@ -151,6 +152,31 @@ Enabling this should not interfere with normal operation of games, but will only
  * Super Real Mahjong P V Custom
  * Tadaima Yuusha Boshuuchuu
  * Vasteel 2
+
+## COM Cable (PC Engine GT link)
+The PC Engine GT / TurboExpress has a COM port that links two consoles, so that each player has their own screen. The core supports it over the USER I/O port, between two MiSTers or between a MiSTer and a real GT(untested).
+
+Set **USER I/O** to COM Cable in the Hardware menu, then pick the link mode inside the game.
+
+Games that support COM Cable:
+ * Bomberman
+ * Bomberman '93
+ * Columns
+ * Falcon
+ * Morita Shogi
+ * Puzzle Boy
+ * Spin Pair
+
+### Wiring
+
+| USER I/O | USB 3.0 pin | Line |
+|----------|-------------|------|
+| 0        | 3 (D+)      | SEL  |
+| 3        | 7 (GND_d)   | CLR  |
+| GND      | 4 (GND)     | GND  |
+
+ * The lines are not crossed: SEL to SEL, CLR to CLR, GND to GND.
+ * Do not connect the 5V pins of two MiSTers.
 
 ## Download precompiled binaries
 Go to [releases](https://github.com/MiSTer-devel/TurboGrafx16_MiSTer/tree/master/releases) folder. 
