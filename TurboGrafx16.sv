@@ -356,6 +356,7 @@ pce_top #(LITE) pce_top
 
 	.CD_DATA(!cd_dat_byte ? cd_dat[7:0] : cd_dat[15:8]),
 	.CD_DATA_WR(cd_data_wr),
+	.CD_DATA_BUSY(cd_data_download),
 	.CD_AUDIO_WR(cd_audio_wr),
 	.CD_SUBCD_WR(cd_subcode_wr),
 	.CD_DATA_END(cd_dat_req),
