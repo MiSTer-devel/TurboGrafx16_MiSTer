@@ -34,6 +34,7 @@ entity SCSI is
 		
 		CD_DATA		: in std_logic_vector(7 downto 0);
 		CD_WR			: in std_logic;
+		CD_DATA_BUSY	: in std_logic;
 		CD_DATA_END	: out std_logic;
 		STOP_CD_SND	: out std_logic;
 		
@@ -210,7 +211,7 @@ begin
 								REQ_Nr <= '0';
 								SP <= SP_STAT_START;
 							end if;
-						elsif EMPTY = '0' then
+						elsif EMPTY = '0' and CD_DATA_BUSY = '0' then	-- start only once the whole packet is in the FIFO
 							DBO <= FIFO_Q;
 							BSY_Nr <= '0';
 							MSG_Nr <= '1';
